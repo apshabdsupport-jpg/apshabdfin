@@ -38,3 +38,6 @@
 # OS/editor noise
 .DS_Store
 Thumbs.db
+
+# Build dependencies for the site (npm install).
+node_modules/

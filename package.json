@@ -1,0 +1,12 @@
+{
+  "name": "apshabd-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "esbuild src/main.js --bundle --format=iife --target=es2020 --outfile=app.js --sourcemap=inline --servedir=. --serve=4173",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=app.js"
+  },
+  "dependencies": { "gsap": "3.15.1", "three": "0.188.0" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}
