@@ -1,0 +1,12 @@
+# GitHub Pages: files that stay in the repo but are not published on apshabd.com.
+exclude:
+  - creative
+  - docs
+  - tools
+  - src
+  - node_modules
+  - package.json
+  - package-lock.json
+  - assets/brand
+  - assets/campaign
+  - assets/social
