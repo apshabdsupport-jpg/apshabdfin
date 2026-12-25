@@ -10,6 +10,7 @@ import { Trailer } from './trailer.js';
 import { Curtain } from './curtain.js';
 import { $, $$, Overlay, barcode, cursor, panels, scramble, script } from './ui.js';
 import { sfx, sound } from './sound.js';
+import { cart } from './cart.js';
 
 const body = document.body, curtain = new Curtain($('#curtain')), overlay = new Overlay(), setLens = cursor();
 let stage, views, trailer, page = null, product = null, size = null, busy = false;
@@ -32,7 +33,7 @@ const TITLES = { home: 'अPSHABD — Streetwear with a bad mouth', shop: 'Shop 
 
 function mount(r, first) {
   page = r.page; body.dataset.page = page; body.classList.remove('hot', 'focused'); document.title = TITLES[page]; closeHud(); views.shop.release(true);
-  $$('.nav [data-page]').forEach((a) => (a.dataset.page === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  $$('.nav [data-page],.foot [data-page]').forEach((a) => (a.dataset.page === page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   setLens(0); stage.show(views[page]); $$('[data-t]', $('#app')).forEach((e) => e.offsetParent && scramble(e, e.dataset.t, 700));
   if (page === 'home') views.home.spinIn(); if (r.slug) { openHud(bySlug(r.slug)); views.shop.focus(r.slug, true); }
   $('.logo').setAttribute('aria-label', isSmall() && page !== 'home' ? 'अPSHABD. Home' : 'अPSHABD. Toggle pixel mode');
@@ -60,12 +61,26 @@ function openHud(p) {
   scramble($('[data-p=name]'), p.name.toUpperCase()); scramble($('[data-p=sku]'), p.sku); scramble($('[data-p=price]'), money(p));
   $('[data-p=desc]').textContent = p.desc; $('[data-p=ways]').textContent = `Oversized, unisex. ${p.ways.length} colour${p.ways.length > 1 ? 's' : ''}.`;
   script($('.hud-script'), p.script, p.lang, 24); barcode($('.bars'), p.sku); $('.flip-label').textContent = '[ TAP TO SEE THE BACK ]';
-  const buy = $('.buy'); buy.dataset.t = BRAND.launched && p.link && p.price != null ? '[ BUY NOW ]' : '[ FIRST DIBS ]'; scramble(buy, buy.dataset.t);
+  askSize(false);
   $('.thumbs').innerHTML = ['front', 'back'].map((s) => `<i style="background-image:url(assets/tees/${p.slug}-${s}.webp)"></i>`).join('') + (p.plain ? ['front'] : ['front', 'back']).map((s) => `<i class="zoom ${p.plain === 'top' ? 'top' : ''}" style="background-image:url(assets/tees/${p.slug}-${s}.webp)"></i>`).join('');
   gsap.fromTo('.hud-panel > *, .code', { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: { each: 0.05, from: 'random' }, delay: 0.55, overwrite: true });
 }
 function closeHud() { product = null; body.classList.remove('focused'); if (page === 'shop') document.title = TITLES.shop; }
-function pickSize(s) { size = s; $$('.sizes button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === size)); sfx.tick(); const w = $('.want'); if (w) { w.outerHTML = panels.want(product, size); $('.want [aria-pressed=true]')?.focus({ preventScroll: true }); } }
+function pickSize(s) { size = s; $$('.sizes button').forEach((b) => b.setAttribute('aria-pressed', b.textContent === size)); askSize(false); sfx.tick(); }
+
+/* ── buying ──────────────────────────────────────────────── */
+function askSize(on) { $('.size-box').classList.toggle('ask', on); $('.sizes-label').textContent = on ? 'PICK A SIZE FIRST' : 'SIZES'; }
+function sized() { if (size) return true; askSize(false); void $('.size-box').offsetWidth; askSize(true); sfx.bleep(0.14); $('.sizes button').focus({ preventScroll: true }); return false; }
+function paintCart() {
+  const n = cart.count, b = $('.bag'); b.dataset.t = `CART (${n})`; scramble(b, b.dataset.t, 260); b.setAttribute('aria-label', `Cart (${n})`);
+  if (overlay.on && overlay.el.classList.contains('cart')) overlay.body.innerHTML = panels.cart();
+}
+const openCart = () => overlay.open(panels.cart(), 'Cart', 'cart');
+// the list is redrawn after every change, so put the keyboard back where it was
+function editLine(t, act) {
+  const i = +t.closest('[data-line]').dataset.line, k = t.dataset.do; act(i); sfx.tick();
+  const row = $(`[data-line="${i}"]`, overlay.body); ((k !== 'remove' && row && ($(`[data-do=${k}]:enabled`, row) || $('.qty button:enabled', row))) || $('.close', overlay.el)).focus({ preventScroll: true });
+}
 
 /* ── start ───────────────────────────────────────────────── */
 async function runTrailer() {
@@ -81,7 +96,7 @@ function wire() {
   $$('.sizes').forEach((el) => (el.innerHTML = BRAND.sizes.map((s) => `<button type="button" aria-pressed="false">${s}</button>`).join('')));
   const paint = () => $$('.snd').forEach((b) => { b.classList.toggle('off', !sound.on); b.setAttribute('aria-pressed', sound.on); }); paint();
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-do],[data-panel],.sizes button,[data-go]'); if (!t) return;
+    const t = e.target.closest('[data-do],[data-panel],.sizes button,[data-go]'); if (!t || t.disabled) return;
     if (t.matches('.sizes button')) return pickSize(t.textContent);
     if ('go' in t.dataset) return overlay.close();
     const k = t.dataset.panel; if (k) return overlay.open(panels[k === 'description' && isSmall() ? 'about' : k](product, size), t.textContent.replace(/[[\]+]/g, '').trim() || k);
@@ -90,12 +105,16 @@ function wire() {
       dither: () => { if (isSmall() && page !== 'home') return go('#/'); t.setAttribute('aria-pressed', stage.toggleDither()); sfx.drop(); }, trailer: replay, skip: () => trailer.skip?.(),
       close: () => go('#/shop'), flip: () => views.shop.turn(),
       gallery: () => overlay.open(panels.gallery(product), `${product.name} photos`, 'wide'), cols: () => { const g = $('.gal'), o = ['1', '2', '4']; g.dataset.cols = o[(o.indexOf(g.dataset.cols) + 1) % 3]; },
-      buy: () => { if (BRAND.launched && product.link && product.price != null) location.href = product.link; else overlay.open(panels.want(product, size), 'First dibs'); },
+      buy: () => { if (!sized()) return; if (BRAND.launched && product.link && product.price != null) location.href = product.link; else overlay.open(panels.checkout([{ slug: product.slug, size, qty: 1 }]), 'Your order'); },
+      add: () => { if (!sized()) return; cart.add(product.slug, size); openCart(); sfx.thump(); }, cart: openCart,
+      less: () => editLine(t, (i) => cart.change(i, -1)), more: () => editLine(t, (i) => cart.change(i, 1)), remove: () => editLine(t, (i) => cart.remove(i)),
+      checkout: () => overlay.open(panels.checkout(cart.lines), 'Your order'),
       mode: () => { const m = views.playground.mode === 'wheel' ? 'grid' : 'wheel'; views.playground.setMode(m); $$('.mode span').forEach((s) => s.classList.toggle('active', s.dataset.m === m)); },
     })[t.dataset.do]?.();
   });
-  $$('.nav a,.nav button,.foot button').forEach((el) => el.addEventListener('pointerenter', () => { if (coarse) return; if (el.dataset.t) scramble(el, el.dataset.t, 260); sfx.hover(); }));
+  $$('.nav a,.nav button,.foot button,.foot a').forEach((el) => el.addEventListener('pointerenter', () => { if (coarse) return; if (el.dataset.t) scramble(el, el.dataset.t, 260); sfx.hover(); }));
   const clock = () => { $('[data-h=time]').textContent = `IST      : [${new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Kolkata' })}]`; }; clock(); setInterval(clock, 1000);
+  cart.onChange(paintCart); paintCart();
   addEventListener('hashchange', route);
 }
 

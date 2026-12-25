@@ -20,7 +20,7 @@
   <header class="nav" data-ui>
     <div class="side"><a href="#/" data-page="home" data-t="[APSHABD]">[APSHABD]</a><button type="button" class="snd off" data-do="sound" aria-label="Sound" aria-pressed="false" data-t="SOUND">SOUND</button></div>
     <button type="button" class="logo" data-do="dither" aria-label="अPSHABD. Toggle pixel mode" aria-pressed="false"><img src="assets/logo/apshabd-wordmark-cream.svg" alt="" width="89" height="18"></button>
-    <div class="side"><a href="#/shop" data-page="shop" data-t="SHOP">SHOP</a><a href="#/playground" data-page="playground" data-t="PLAYGROUND">PLAYGROUND</a></div>
+    <div class="side"><a href="#/shop" data-page="shop" data-t="SHOP">SHOP</a><a href="#/playground" data-page="playground" data-t="PLAYGROUND">PLAYGROUND</a><button type="button" class="bag" data-do="cart" data-t="CART (0)">CART (0)</button></div>
   </header>
 
   <main>
@@ -53,8 +53,8 @@
       </div>
       <div class="hud-panel r">
         <button type="button" class="head" data-panel="size"><span>[+]</span><span class="keep">FIND YOUR SIZE</span></button>
-        <div><span class="sizes-label">SIZES</span><div class="sizes" role="group" aria-label="Size"></div></div>
-        <button type="button" class="buy" data-do="buy">[ FIRST DIBS ]</button>
+        <div class="size-box"><span class="sizes-label" role="status">SIZES</span><div class="sizes" role="group" aria-label="Size"></div></div>
+        <div class="ctas"><button type="button" class="cta" data-do="buy">Buy that shit</button><button type="button" class="cta ghost" data-do="add" aria-label="You wish you could buy? Add to cart">You wish you could buy?</button></div>
         <button type="button" class="thumbs" data-do="gallery" aria-label="Open photos"></button>
       </div>
       <button type="button" class="code" data-do="flip"><svg class="bars" preserveAspectRatio="none" aria-hidden="true"></svg><span class="flip-label">[ TAP TO SEE THE BACK ]</span></button>
@@ -68,7 +68,7 @@
     <nav class="plain-list" aria-label="All tees"><ul id="list"><li><a href="#/shop/youre-hot">You’re Hot tee</a>. A pixel chilli gives the compliment. The back takes it back.</li><li><a href="#/shop/martini">Martini tee</a>. A mosaic ace of spades on the front. Hot-pink मार्टिनी across the black back.</li><li><a href="#/shop/happiness-cream">Happiness Cream tee</a>. A blister pack of faces, happy to sad, one pill gone. The back: happiness is the prisoner, drugs is the prison.</li><li><a href="#/shop/equality">Equality tee</a>. A woman mid-deadlift. The back: be glad we want equality and not revenge.</li><li><a href="#/shop/medusa">Medusa tee</a>. Medusa in marble, glitching. Petrify the patriarchy. Plain back.</li><li><a href="#/shop/wine-glass">Wine Glass tee</a>. A glass of red, balanced on a foot. Some of it spilled. Plain back.</li><li><a href="#/shop/making-men-hard-black">Making Men Hard Black tee</a>. “Making men hard since 1954”, in pink over a vintage pin-up. Plain back.</li><li><a href="#/shop/happiness-white">Happiness White tee</a>. A blister pack of faces, happy to sad, one pill gone. The back: happiness is the prisoner, drugs is the prison.</li><li><a href="#/shop/cardio">Cardio tee</a>. Rounds, pace, time: a different kind of workout. The back asks the question.</li><li><a href="#/shop/making-men-hard-white">Making Men Hard White tee</a>. “Making men hard since 1954”, in pink over a vintage pin-up. Plain back.</li><li><a href="#/shop/politics-red">Politics Red tee</a>. A portrait in pearls and a health warning: politics kills you before smoking. Red lettering, plain back.</li><li><a href="#/shop/aaicha-ashirwad">Aaicha Ashirwad tee</a>. आईचा आशीर्वाद, “mother’s blessing”, arched over a man in a fur hat. Plain back.</li><li><a href="#/shop/tequila">Tequila tee</a>. A cocktail-glass ace of spades on cream. टकीला across the back.</li><li><a href="#/shop/politics-bone">Politics Bone tee</a>. A portrait in pearls and a health warning: politics kills you before smoking. Bone lettering, plain back.</li><li><a href="#/shop/biryani">Biryani tee</a>. Biryani, lassi, sex. The whole menu, in maroon on cream. Plain back.</li><li><a href="#/shop/slim-shady">Slim Shady tee</a>. A red monkey cap, a hard stare and स्लिम SHADY underneath. Plain back.</li></ul></nav>
   </main>
 
-  <footer class="foot"><span class="wide-only">©2026</span><button type="button" class="snd slim-only off" data-do="sound" aria-label="Sound" aria-pressed="false" data-t="SOUND">SOUND</button><button type="button" data-do="trailer" data-t="REPLAY TRAILER">REPLAY TRAILER</button><button type="button" data-panel="contact" data-t="CONTACT">CONTACT</button></footer>
+  <footer class="foot"><span class="wide-only">©2026</span><a class="slim-only" href="#/playground" data-page="playground" data-t="PLAYGROUND">PLAYGROUND</a><button type="button" class="snd slim-only off" data-do="sound" aria-label="Sound" aria-pressed="false" data-t="SOUND">SOUND</button><button type="button" class="wide-only" data-do="trailer" data-t="REPLAY TRAILER">REPLAY TRAILER</button><button type="button" data-panel="contact" data-t="CONTACT">CONTACT</button></footer>
 </div>
 
 <div class="overlay" role="dialog" aria-modal="true" data-ui><div class="bar"><button type="button" class="close">[CLOSE]</button><button type="button" class="cols" data-do="cols">[LAYOUT]</button></div><div class="overlay-body"></div></div>

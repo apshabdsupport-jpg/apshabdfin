@@ -7,7 +7,7 @@ export const BRAND = {
 };
 
 // price: null shows "WITH THE DROP". Put a number in (e.g. 1499) and the site shows ₹1,499.
-// link: a checkout URL. When a tee has both, the button becomes [ BUY NOW ].
+// link: a checkout URL. When a tee has both and launched is true, “Buy that shit” goes straight there.
 // The last value, true, marks a tee with nothing printed on the back: the shop wall and trailer then keep its front in view. Use 'top' instead when the close-up photo should start at the collar.
 const t = (slug, no, name, script, lang, desc, ways, plain = false) => ({
   slug, sku: `AP-SLR-${no}`, name, script, lang, desc, ways, plain,

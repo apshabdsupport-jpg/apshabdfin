@@ -1,4 +1,5 @@
-import { BRAND, bySlug, money } from './data.js';
+import { BRAND, bySlug } from './data.js';
+import { cart, lineCost, total } from './cart.js';
 import { clamp, coarse, drawSprite, reduced, textSprite } from './util.js';
 import { mouse } from './input.js';
 import { sfx } from './sound.js';
@@ -31,10 +32,10 @@ export function barcode(svg, text) { let x = 0, d = ''; for (const c of `*${text
 export class Overlay {
   constructor() {
     this.el = $('.overlay'); this.body = $('.overlay-body'); this.main = $('#app');
-    this.el.addEventListener('click', (e) => { if (e.target === this.el || e.target === this.body || e.target.closest('.close')) this.close(); });
+    this.el.addEventListener('click', (e) => { if (e.target === this.el || (e.target === this.body && !this.el.classList.contains('cart')) || e.target.closest('.close')) this.close(); });
     addEventListener('keydown', (e) => { if (!this.on) return; if (e.key === 'Escape') { e.stopImmediatePropagation(); this.close(); } }, true);
   }
-  open(html, label, cls = '') { this.last = document.activeElement; this.on = true; this.body.innerHTML = html; this.el.className = `overlay on ${cls}`; this.el.setAttribute('aria-label', label); this.main.inert = true; document.body.classList.add('has-overlay'); this.el.scrollTop = 0; $('.close', this.el).focus({ preventScroll: true }); $$('[data-t]', this.body).forEach((e) => scramble(e, e.dataset.t)); sfx.tick(); }
+  open(html, label, cls = '') { if (!this.on) this.last = document.activeElement; this.on = true; this.body.innerHTML = html; this.el.className = `overlay on ${cls}`; this.el.setAttribute('aria-label', label); this.main.inert = true; document.body.classList.add('has-overlay'); this.el.scrollTop = 0; $('.close', this.el).focus({ preventScroll: true }); $$('[data-t]', this.body).forEach((e) => scramble(e, e.dataset.t)); sfx.tick(); }
   close() { if (!this.on) return; this.on = false; this.el.classList.remove('on'); this.main.inert = false; document.body.classList.remove('has-overlay'); this.last?.focus?.({ preventScroll: true }); sfx.tick(); }
 }
 const ext = (h, l) => `<a href="${h}" target="_blank" rel="noopener">${l}</a>`;
@@ -43,15 +44,17 @@ const row = (l, v) => `<div class="row"><dt>${l}</dt><dd>${v}</dd></div>`;
 const IG = `https://instagram.com/${BRAND.instagram}`;
 
 const facts = (p) => `<dl>${row('Fit', 'Oversized, unisex')}${row('Colours', esc(p.ways.join(', ')))}${row('Code', p.sku)}${row('Fabric + care', 'Published with the drop, before you can order.')}</dl>`;
-const sizes = (size) => `<div class="sizes" role="group" aria-label="Size">${BRAND.sizes.map((s) => `<button type="button" aria-pressed="${s === size}">${s}</button>`).join('')}</div>`;
 
 export const panels = {
   description: (p) => `<h2 data-t="${esc(p.name.toUpperCase())}"></h2><p>${esc(p.desc)}</p>`,
   details: (p) => `<h2 data-t="DETAILS"></h2>${facts(p)}`,
   about: (p) => `<h2 data-t="${esc(p.name.toUpperCase())}"></h2><p>${esc(p.desc)}</p>${facts(p)}`,
   size: () => `<h2 data-t="FIND YOUR SIZE"></h2><p>Oversized, unisex cut in ${BRAND.sizes.join(' / ')}.</p><p>The measured chart (chest, length, shoulder) goes up with the drop, taken from the actual production run instead of a guess.</p><h3>Until then</h3><ol><li>Lay your best-fitting tee flat.</li><li>Measure armpit to armpit, then collar to hem.</li><li>Keep those two numbers. You’ll match them to the chart.</li></ol>`,
-  want: (p, size) => `<div class="want"><h2>${esc(p.name.toUpperCase())}</h2><p>Drop 001 isn’t open yet. Pick your size and tell us you want it.</p>${sizes(size)}<p class="acts"><a class="go" href="${mail(`First dibs: ${p.name}`, `Tee: ${p.name} (${p.sku})\nSize: ${size || ''}\nCity I'm in: \n`)}">[ EMAIL US${size ? ` SIZE ${size}` : ''} ]</a>${ext(IG, `[ DM @${BRAND.instagram.toUpperCase()} ]`)}</p><p class="dim">If anyone asks you to pay for an APSHABD tee before the drop opens, it isn’t us.</p></div>`,
-  contact: () => `<dl class="contact">${row('What', 'अपशब्द, a bad word. Indian streetwear that says it on the front and answers on the back.')}${row('Manifesto', 'Why should Indian streetwear borrow someone else’s street? Western silhouettes. Indian coordinates. No costume. No souvenir.')}${row('Email', `<a href="mailto:${BRAND.email}">${BRAND.email}</a>`)}${row('Instagram', ext(IG, '@' + BRAND.instagram))}</dl>`,
+  cart: () => { const n = cart.count; if (!n) return `<h2>CART (0)</h2><p>Nothing in here yet.</p><p><a href="#/shop" data-go>[ SEE THE TEES ]</a></p>`;
+    return `<h2>CART (${n})</h2><ul class="lines">${cart.lines.map((l, i) => { const p = bySlug(l.slug), who = `${esc(p.name)}, size ${l.size}`; return `<li data-line="${i}"><a href="#/shop/${p.slug}" data-go tabindex="-1" aria-hidden="true"><img src="assets/tees/${p.slug}-front.webp" alt=""></a><div><a href="#/shop/${p.slug}" data-go>${esc(p.name.toUpperCase())}</a><span class="dim">SIZE ${l.size}</span><span class="qty"><button type="button" data-do="less" aria-label="One less: ${who}" ${l.qty === 1 ? 'disabled' : ''}>-</button><b>${l.qty}</b><button type="button" data-do="more" aria-label="One more: ${who}" ${l.qty === cart.MAX ? 'disabled' : ''}>+</button></span></div><div><span>${lineCost(l)}</span><button type="button" data-do="remove" aria-label="Remove: ${who}">REMOVE</button></div></li>`; }).join('')}</ul><div class="sum"><p><span>TOTAL</span><span class="red">${total(cart.lines)}</span></p><button type="button" class="cta" data-do="checkout">CHECKOUT</button></div>`; },
+  // Payment (Razorpay) goes here once it's switched on. Until then the order goes out by email or DM.
+  checkout: (ls) => { const text = ls.map((l) => { const p = bySlug(l.slug); return `${l.qty} x ${p.name} (${p.sku}), size ${l.size}`; }).join('\n'); return `<h2>YOUR ORDER</h2><dl>${ls.map((l) => row(`${l.qty} x ${l.size}`, `<span class="split"><span>${esc(bySlug(l.slug).name)}</span><span>${lineCost(l)}</span></span>`)).join('')}${row('Total', `<span class="split"><span></span><span class="red">${total(ls)}</span></span>`)}</dl><p class="gap">You can’t pay here yet: drop 001 isn’t open. Send us this order to call first dibs.</p><p class="acts"><a class="go" href="${mail('First dibs', `${text}\n\nCity I'm in: \n`)}">[ EMAIL US THIS ORDER ]</a>${ext(IG, `[ DM @${BRAND.instagram.toUpperCase()} ]`)}</p><p class="dim">If anyone asks you to pay for an APSHABD tee before the drop opens, it isn’t us.</p>`; },
+  contact: () => `<dl class="contact">${row('What', 'अपशब्द, a bad word. Indian streetwear that says it on the front and answers on the back.')}${row('Manifesto', 'Why should Indian streetwear borrow someone else’s street? Western silhouettes. Indian coordinates. No costume. No souvenir.')}${row('Email', `<a href="mailto:${BRAND.email}">${BRAND.email}</a>`)}${row('Instagram', ext(IG, '@' + BRAND.instagram))}<div class="row slim-only"><dt>Trailer</dt><dd><button type="button" class="red" data-do="trailer">Watch it again</button></dd></div></dl>`,
   print: (c) => { const p = bySlug(c.slug); return `<figure class="shot"><img src="${c.img.toDataURL('image/webp', 0.92)}" alt="${esc(p.name)} tee, ${c.side}: ${esc(c.label)}" width="640" height="800"><figcaption><span><i>//</i> ${esc(c.title)}</span><a href="#/shop/${p.slug}" data-go>[ SEE THE ${esc(p.name.toUpperCase())} TEE ]</a></figcaption></figure>`; },
   gallery: (p) => { const t = (s, z) => `<figure class="${z ? `zoom ${p.plain === 'top' ? 'top' : ''}` : ''}"><img src="assets/tees/${p.slug}-${s}.webp" alt="${esc(p.name)} tee, ${s}${z ? ', close up' : ''}"></figure>`; return `<div class="gal" data-cols="2">${t('front')}${t('back')}${t('front', 1)}${p.plain ? '' : t('back', 1)}</div>`; },
 };
