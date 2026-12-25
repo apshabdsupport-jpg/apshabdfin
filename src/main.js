@@ -115,9 +115,9 @@ function wire() {
   };
   trailer = new Trailer($('#trailer'), { tees: assets });
   wire(); assets.forEach((a) => { stage.r.initTexture(a.front); stage.r.initTexture(a.back); });
-  const r = parse(), q = new URLSearchParams(location.search); let seen = false; try { seen = sessionStorage.getItem('apshabd-seen') === '1'; sessionStorage.setItem('apshabd-seen', '1'); } catch { /* private window */ }
+  const r = parse(), q = new URLSearchParams(location.search);
   if (q.has('frame')) { boot.remove(); trailer.setup(); trailer.cues = new Set(); $('#trailer').style.display = 'block'; trailer.frame(+q.get('frame')); return; }   // ?frame=2.4 freezes the film there
-  const film = r.page === 'home' && (!seen || q.has('trailer')) && !q.has('skip');
+  const film = r.page === 'home' && !q.has('skip');   // every time the home page loads, refreshes included; moving between pages never reloads
   mount(r, true); stage.render(); busy = true;
   boot.classList.add('gone'); setTimeout(() => boot.remove(), 400);
   if (film) await runTrailer(); else { await curtain.shut(true); stage.start(); }
