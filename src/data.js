@@ -1,7 +1,7 @@
 // Everything you'd normally want to edit lives in this file.
 export const BRAND = {
   email: 'apshabdsupport@gmail.com',
-  instagram: 'pd.silence',
+  instagram: 'ap.shabd',
   launched: false,          // flip to true when the drop opens
   sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
 };
